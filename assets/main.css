@@ -1,13 +1,75 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 218 37% 18%;
+    --muted: 196 24% 96%;
+    --muted-foreground: 216 15% 40%;
+    --card: 0 0% 100%;
+    --border: 208 22% 89%;
+    --ink: 176 70% 25%; /* teal for text: the brand teal is too light on white */
+    color-scheme: light;
+  }
 
+  .dark {
+    --background: 218 38% 10%;
+    --foreground: 200 22% 94%;
+    --muted: 218 30% 15%;
+    --muted-foreground: 212 15% 71%;
+    --card: 218 32% 13%;
+    --border: 217 22% 24%;
+    --ink: 175 50% 62%;
+    color-scheme: dark;
+  }
 
+  * {
+    font-family: 'Poppins', system-ui, sans-serif !important;
+    border-color: hsl(var(--border));
+  }
 
-* {
-  font-family: 'Poppins', sans-serif !important;
+  html {
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1, h2, h3 { text-wrap: balance; }
+
+  :focus-visible {
+    outline: 2px solid #28b0a6;
+    outline-offset: 2px;
+  }
 }
+
+@layer components {
+  .page { @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6; }
+  .h1 { @apply text-[28px] font-semibold leading-tight tracking-tight sm:text-4xl; }
+  .h2 { @apply text-2xl font-semibold leading-tight tracking-tight sm:text-[32px]; }
+  .field { @apply h-12 w-full min-w-0 rounded-xl border bg-background px-4 text-base text-foreground placeholder:text-muted-foreground; }
+  .field:focus { @apply border-seagreen outline-none; }
+  .label { @apply mb-2 block text-sm font-medium text-foreground; }
+  .panel { @apply rounded-3xl border bg-card; }
+  .link { @apply font-medium text-ink underline-offset-4 hover:underline; }
+  .row-scroll { @apply flex snap-x snap-mandatory overflow-x-auto; scrollbar-width: none; }
+  .row-scroll::-webkit-scrollbar { display: none; }
+}
+
+/* A page fades in with plain CSS. The out-in transition of Nuxt left an empty page after two quick clicks. */
+main { animation: page-in .2s ease-out; }
+@keyframes page-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  main { animation: none; }
+}
+
+/* Vuetify in the colours of the site. "html" makes these stronger than the component styles, which load later. */
+html .v-application { background: hsl(var(--background)); color: hsl(var(--foreground)); }
+html .v-btn { text-transform: none; letter-spacing: 0; font-weight: 600; }
+html .v-tab.v-btn { font-weight: 500; }
+html .v-label { opacity: 1; }
+html .v-expansion-panel { background: transparent; }
+html .v-expansion-panel:not(:first-child)::after { border: 0; } /* the lines are ours */

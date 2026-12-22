@@ -1,256 +1,107 @@
 <template>
-  <div class="absolute inset-x-0 py-28">
-    <div class="container py-10  flex flex-col gap-10 w-full px-0">
-      <div class="flex p-6 gap-3 items-center rounded-[20px]" style="border: 1px solid #E9ECEF">
-        <span class="text-oxford flex-grow leading-5 text-lg font-medium">Showing 1 - {{ tourStore.pagesLength }} of {{
-          tourStore.resultsLength }}
-          results shown.</span>
-        <span class="text-slate-500 leading-5">Sort by:</span>
-        <div class="w-[150px]">
-          <v-select density="compact" :hide-details="true" color="#28B0A6" @update:menu="(value) => {
-            if (value) {
-              return
-            }
+  <main class="page py-8 sm:py-12">
+    <h1 class="h1">Tours</h1>
 
-            tourStore.getTourInfos()
-          }" v-model="tourStore.sortBy" :items="['Rating', 'Relevance', 'Price', 'Title']" variant="outlined"
-            style="box-shadow: none; !important"></v-select>
-        </div>
-        <v-btn :icon="tourStore.desc ? 'mdi-sort-alphabetical-descending' : 'mdi-sort-alphabetical-ascending'" @click="() => {
-          tourStore.desc = !tourStore.desc
-          tourStore.getTourInfos()
-        }" color="#28B0A6" class="text-white" size="small"></v-btn>
-      </div>
-      <div class="grid gap-x-8 grid-cols-6">
-        <FilterMiniCard v-for="filterMini in filterMinis" :key="filterMini.id" :icon="filterMini.icon"
-          :text="(filterMini.text as SpecialOption)" />
-      </div>
-      <div class="flex gap-20">
-        <div class="flex flex-col w-[424px] h-fit py-8 px-12 bg-white rounded-2xl" style="border: 1px solid #E9ECEF">
-          <span class="text-slate-500 text-base font-medium leading-5 mb-3">When are you traveling?</span>
-          <div class="text-oxford tracking-wide mb-2">From:</div>
-          <div class="relative h-12 rounded-md w-full mb-8">
-            <input @change="() => {
-              tourStore.getTourInfosWithDebounce()
-              tourStore.getTourLength()
-            }" v-model="tourStore.fromDate" type="date" class="w-full px-4 h-full"
-              style="border-radius: 8px; border: 1px solid #DCE5EB;">
-          </div>
-          <div class="text-oxford -mt-4 tracking-wide mb-2">Until:</div>
-          <div class="relative h-12 rounded-md w-full mb-8">
-            <input @change="() => {
-              tourStore.getTourInfosWithDebounce()
-              tourStore.getTourLength()
-            }" v-model="tourStore.toDate" type="date" class="w-full px-4 h-full"
-              style="border-radius: 8px; border: 1px solid #DCE5EB;">
-          </div>
-          <span class="text-slate-500 text-base font-medium leading-5 mt-3 mb-4">Popular tags</span>
-          <div class="flex-col flex">
-            <v-checkbox @change="async () => {
-              await tourStore.getTourInfos()
-              tourStore.getTourLength()
-            }" hide-details="auto" class="-mt-2 -ml-2.5 text-oxford tracking-wide" :value="tagName"
-              v-model="tourStore.tags" v-for="tagName in popularTags" :key="tagName" :label="tagName"
-              color="#28B0A6"></v-checkbox>
-          </div>
-          <span class="text-slate-500 text-base font-medium leading-5 mt-3 mb-4">Price Range</span>
-          <div class="flex flex-col gap-5 mb-4">
-            <v-range-slider color="#28B0A6" :min="250" :max="7500" @update:model-value="() => {
-              tourStore.getTourInfosWithDebounce()
-              tourStore.getTourLength()
-            }" v-model="tourStore.priceSliderValue" step="50"></v-range-slider>
-            <div class="flex gap-2 items-center">
-              <v-text-field hide-details="auto" class="w-36" density="compact" v-model="tourStore.minRangeWithDollar"
-                color="#28B0A6" placeholder="$ 250" variant="outlined"></v-text-field>
-              <div class="h-[2px] w-2 bg-black"></div>
-              <v-text-field hide-details="auto" class="w-36" density="compact" v-model="tourStore.maxRangeWithDollar"
-                color="#28B0A6" placeholder="$ 7500" variant="outlined"></v-text-field>
-            </div>
-          </div>
-          <span class="text-slate-500 text-base font-medium leading-5 mt-3 mb-4">Duration</span>
-          <div class="flex-col flex">
-            <v-checkbox @change="async () => {
-              await tourStore.getTourInfos()
-              tourStore.getTourLength()
-            }" hide-details="auto" class="-mt-2 -ml-2.5 text-oxford tracking-wide" v-for="duration in durationLabels"
-              :value="duration" v-model="tourStore.durations" :key="duration" :label="duration"
-              color="#28B0A6"></v-checkbox>
-          </div>
-          <span class="text-slate-500 text-base font-medium leading-5 mt-3 mb-4">Age Group</span>
-          <div class="flex-col flex">
-            <v-checkbox @change="async () => {
-              await tourStore.getTourInfos()
-              tourStore.getTourLength()
-            }" hide-details="auto" class="-mt-2 -ml-2.5 text-oxford tracking-wide" v-for="age in ageGroups" :key="age"
-              :label="age" :value="age" v-model="tourStore.ageGroups" color="#28B0A6"></v-checkbox>
-          </div>
-          <span class="text-slate-500 text-base font-medium leading-5 mt-3 mb-4">Specials</span>
-          <div class="flex-col flex">
-            <v-checkbox @change="async () => {
-              await tourStore.getTourInfos()
-              tourStore.getTourLength()
-            }" hide-details="auto" class="-mt-2 -ml-2.5 text-oxford tracking-wide" v-for="speacial in specialsLabels"
-              :value="speacial" v-model="tourStore.specials" :key="speacial" :label="speacial"
-              color="#28B0A6"></v-checkbox>
-
-          </div>
-        </div>
-        <div class="flex flex-col justify-center items-center h-fit w-full gap-5">
-          <!--   -->
-          <UiLoader v-if="tourStore.tourInfosLoading" />
-          <div class="grid  flex-grow h-auto grid-cols-2 gap-y-8 min-h-[600px] gap-x-8">
-            <!--  -->
-            <TourCard @click="() => router.push(`/toure/${tour.id}`)" v-if="!tourStore.tourInfosLoading"
-              v-for="tour in tourStore.tourInfos" :key="tour.id" :tour-info="tour" />
-          </div>
-          <PaginationArrows class="w-full" />
-        </div>
-      </div>
-
-      <RecentlyViewed />
+    <div class="row-scroll -mx-4 mt-6 gap-3 px-4 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5">
+      <FilterMiniCard v-for="option in specialOptions" :key="option.value" :icon="option.icon" :text="option.label" :value="option.value"
+        class="snap-start" />
     </div>
-    <Footer />
-  </div>
-</template> 
+
+    <div class="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <aside class="panel hidden self-start p-6 lg:block">
+        <TouresFilters id="side" />
+      </aside>
+
+      <div ref="results" class="min-w-0 scroll-mt-24">
+        <div class="flex flex-wrap items-center gap-3">
+          <p class="mr-auto w-full font-medium sm:w-auto" aria-live="polite">{{ counter }}</p>
+          <v-btn class="lg:hidden" variant="outlined" prepend-icon="mdi-tune-variant" @click="drawer = true">
+            Filters<span v-if="tourStore.activeFilters.length">&nbsp;({{ tourStore.activeFilters.length }})</span></v-btn>
+          <label class="sr-only" for="sort">Sort by</label>
+          <select id="sort" v-model="tourStore.sortBy" class="field h-11 w-auto min-w-0 flex-1 px-3 sm:w-[150px] sm:flex-none" @change="tourStore.getTourInfos()">
+            <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          </select>
+          <v-btn variant="outlined" size="default" width="44" height="44" rounded="lg"
+            :icon="tourStore.desc ? 'mdi-sort-descending' : 'mdi-sort-ascending'"
+            :aria-label="tourStore.desc ? 'Highest first, change to lowest first' : 'Lowest first, change to highest first'" @click="flip" />
+        </div>
+
+        <div v-if="tourStore.activeFilters.length" class="mt-4 flex flex-wrap items-center gap-2">
+          <button v-for="filter in tourStore.activeFilters" :key="filter.label" type="button"
+            class="flex min-h-[44px] items-center gap-1.5 rounded-full bg-muted px-4 text-sm sm:min-h-[36px]"
+            :aria-label="`Remove filter ${filter.label}`" @click="drop(filter.remove)">{{ filter.label }}<v-icon size="16">mdi-close</v-icon></button>
+          <button type="button" class="link min-h-[44px] px-2 text-sm sm:min-h-[36px]" @click="drop(tourStore.resetFilters)">Clear all</button>
+        </div>
+
+        <div class="mt-6 grid gap-5 transition-opacity sm:grid-cols-2" :class="tourStore.tourInfosLoading && tourStore.tourInfos.length ? 'opacity-50' : ''">
+          <TourCard v-for="tour in tourStore.tourInfos" :key="tour.id" :tour-info="tour" />
+          <template v-if="tourStore.tourInfosLoading && !tourStore.tourInfos.length">
+            <div v-for="i in 4" :key="i" class="h-[420px] animate-pulse rounded-3xl bg-muted" />
+          </template>
+        </div>
+
+        <div v-if="!tourStore.tourInfosLoading && !tourStore.tourInfos.length" class="rounded-3xl border px-6 py-14 text-center">
+          <h2 class="text-xl font-semibold">No tours like this yet</h2>
+          <p class="mx-auto mt-2 max-w-sm text-muted-foreground">Try other dates or a wider price range.</p>
+          <v-btn class="mt-5" color="primary" @click="drop(tourStore.resetFilters)">Show all tours</v-btn>
+        </div>
+
+        <PaginationArrows class="mt-8" @change="results?.scrollIntoView()" />
+      </div>
+    </div>
+
+    <RecentlyViewed class="mt-14" />
+
+    <v-dialog v-model="drawer" fullscreen transition="dialog-bottom-transition">
+      <div class="flex h-full flex-col bg-background text-foreground">
+        <div class="flex h-16 shrink-0 items-center justify-between border-b px-4">
+          <h2 class="text-lg font-semibold">Filters</h2>
+          <v-btn icon="mdi-close" variant="text" size="default" aria-label="Close filters" @click="drawer = false" />
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+          <TouresFilters id="drawer" />
+        </div>
+        <div class="grid shrink-0 grid-cols-2 gap-3 border-t p-4">
+          <v-btn variant="outlined" height="48" @click="drop(tourStore.resetFilters)">Clear all</v-btn>
+          <v-btn color="primary" height="48" @click="drawer = false">Show {{ plural(tourStore.resultsLength, 'tour') }}</v-btn>
+        </div>
+      </div>
+    </v-dialog>
+  </main>
+</template>
 
 <script setup lang="ts">
-import { useTourStore } from '~/stores/TourStore';
-import { useUserStore } from '~/stores/UserStore';
-import type { SpecialOption } from '~/types/tour';
+import { sortOptions, specialOptions } from '~/constants/constants'
+import { useTourStore } from '~/stores/TourStore'
+import { plural } from '~/utils/utils'
 
+useHead({ title: 'Tours | Touri' })
 
-
-useHead({
-  title: 'Toures | Touri'
-})
-
-const userStore = useUserStore()
-
+const route = useRoute()
 const tourStore = useTourStore()
+const drawer = ref(false)
+const results = ref<HTMLElement | null>(null)
 
-const router = useRouter()
-
-
-
-const filterMinis = ref([
-  {
-    id: '1',
-    icon: '/toures/icons/1.svg',
-    text: 'Discounted deals',
-  },
-  {
-    id: '2',
-    icon: '/toures/icons/2.svg',
-    text: 'Free Cancellations',
-  },
-  {
-    id: '3',
-    icon: '/toures/icons/3.svg',
-    text: 'Entrada Specials',
-  },
-  {
-    id: '5',
-    icon: '/toures/icons/5.svg',
-    text: 'Private Groups',
-  },
-  {
-    id: '6',
-    icon: '/toures/icons/6.svg',
-    text: 'New on Entrada',
-  },
-])
-
-
-
-
-
-const popularTags = ref([
-  'Child Friendly',
-  'Taking extra precautions',
-  'Away from the chaos',
-  'Epic Challenges',
-  'Virtual Experiences',
-])
-
-const durationLabels = ref([
-  'Upto 1 Hour',
-  '1 to 4 Hours',
-  '4 Hours to 1 Day',
-  '1 to 3 Days',
-  '3 Days or More',
-])
-
-const ageGroups = ref([
-  '1 & Up',
-  '3 & Up',
-  '7 & Up',
-  '13 & Up',
-  '18 & Up',
-])
-
-const specialsLabels = ref([
-  'Discounted deals',
-  'Free Cancellations',
-  'Private Groups',
-  'New on Entrada',
-  'Entrada Specials',
-])
-
-
-
-
-
-
-
-
-onMounted(async () => {
-  window.scrollTo(0, 0)
-  await userStore.fetchUser()
-  if (!userStore.user) {
-    window.location.pathname = '/login'
-  }
-  await tourStore.getTourInfos()
-  await tourStore.getTourLength()
+const counter = computed(() => {
+  if (tourStore.tourInfosLoading && !tourStore.tourInfos.length) return 'Looking for tours'
+  if (!tourStore.resultsLength) return 'Nothing found'
+  return `${tourStore.firstShown} to ${tourStore.lastShown} of ${plural(tourStore.resultsLength, 'tour')}`
 })
 
+const flip = () => {
+  tourStore.desc = !tourStore.desc
+  tourStore.getTourInfos()
+}
+const drop = (remove: () => void) => {
+  remove()
+  tourStore.getTourInfos()
+}
+
+const open = () => {
+  if (route.path !== '/toures') return
+  tourStore.setFromQuery(route.query)
+  tourStore.getTourInfos()
+}
+onMounted(open)
+watch(() => route.query, open)
 </script>
-
-<style>
-.v-label {
-  color: #000 !important;
-  opacity: 1;
-}
-
-input[type='date']::-webkit-calendar-picker-indicator {
-  background:
-    transparent;
-  bottom: 0;
-  color: transparent;
-  cursor: pointer;
-  height: auto;
-  left: 0;
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: auto;
-}
-
-input[type="date"]::-webkit-inner-spin-button,
-input[type="date"]::-webkit-calendar-picker-indicator {
-  display: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  -o-appearance: none;
-  appearance: none;
-}
-
-
-.overlay:hover .info {
-  opacity: 1;
-  transition: .3s;
-}
-
-.info {
-  transition: .3s;
-}
-</style>

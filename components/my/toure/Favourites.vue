@@ -1,18 +1,19 @@
 <template>
-  <div class="flex flex-col w-full py-10">
-    <div class="text-2xl font-bold leading-10 text-oxford">Favourites Tours: ({{ myToureStore.favourites.length }})</div>
-    <div class="flex bg-slate-300 mt-4 mb-8 h-[1px] rounded-full w-full"></div>
-    <div class="flex flex-wrap w-full gap-5">
-      <TourCard :tourInfo="tour" v-for="tour in myToureStore.favourites" :key="tour.id" />
+  <section>
+    <h2 class="text-xl font-semibold sm:text-2xl">Favourites ({{ tours.length }})</h2>
+    <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <TourCard v-for="tour in tours" :key="tour.id" :tour-info="tour" />
     </div>
-  </div>
+    <p v-if="!tours.length" class="text-muted-foreground">Press the heart on a tour to keep it here.</p>
+  </section>
 </template>
 
 <script setup lang="ts">
-import { useMyToureStore } from '~/stores/MyToureStore';
+import { useMyToureStore } from '~/stores/MyToureStore'
+import { useUserStore } from '~/stores/UserStore'
 
-const myToureStore = useMyToureStore()
-
+const store = useMyToureStore()
+const userStore = useUserStore()
+// A tour leaves the list as soon as its heart is switched off
+const tours = computed(() => store.favourites.filter(tour => userStore.isLiked(tour.id)))
 </script>
-
-<style scoped></style>

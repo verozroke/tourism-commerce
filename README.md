@@ -1,63 +1,34 @@
-# Nuxt 3 Minimal Starter
+# Touri
 
-Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+A marketplace of small group tours: catalogue with filters, tour pages with a day-by-day programme, bookings, favourites, reviews and account settings. The sample tours are in Kazakhstan and Central Asia.
 
-## Setup
+Nuxt 3, Vuetify, Pinia, Tailwind. The server is a separate repository, `tourism-commerce-backend` (NestJS, Prisma, PostgreSQL).
 
-Make sure to install the dependencies:
+## Run
 
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
+cp .env.example .env
 npm run dev
-
-# pnpm
-pnpm run dev
-
-# yarn
-yarn dev
 ```
 
-## Production
+| Variable | Meaning |
+| --- | --- |
+| `NUXT_PUBLIC_API_URL` | Address of the server, `http://localhost:4000` by default |
+| `NUXT_PUBLIC_DEMO` | `true` uses sample data in the browser instead of the server |
+| `HASH_ROUTER` | `true` when building for a page that has no address of its own (`/#/toures`) |
 
-Build the application for production:
+`npm run build` makes the server build, `npm run generate` makes static files in `.output/public`.
 
-```bash
-# npm
-npm run build
+## Demo on Vercel
 
-# pnpm
-pnpm run build
+1. Import the repository, Vercel finds Nuxt by itself.
+2. Add the variable `NUXT_PUBLIC_DEMO` = `true` and deploy.
 
-# yarn
-yarn build
-```
+No server or database is needed. On any other static hosting use `NUXT_PUBLIC_DEMO=true npm run generate` and send unknown addresses to `200.html`.
 
-Locally preview production build:
+What is inside the demo: [demo/README.md](demo/README.md).
 
-```bash
-# npm
-npm run preview
+## Pictures
 
-# pnpm
-pnpm run preview
-
-# yarn
-yarn preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+All landscapes and portraits are drawn by code, there are no photographs. `npm run scenery` redraws `public/scenes` and `public/guides` from `scripts/scenery`: a scene is a place, a light (dawn, day, golden, dusk, night, mist) and a point of view.

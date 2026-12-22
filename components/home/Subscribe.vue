@@ -1,29 +1,18 @@
 <template>
-  <div class="flex py-20 items-center justify-center gap-9 container w-full px-0">
-    <div class="grid w-[700px] grid-rows-2 grid-cols-2 gap-x-8 gap-y-8">
-      <div
-        class="col-span-1 row-span-2 bg-[url(https://images.unsplash.com/photo-1520869578617-557561d7b114?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80)] rounded-lg min-w-full min-h-[300px] bg-cover bg-center" />
-      <img
-        src="https://images.unsplash.com/photo-1520869578617-557561d7b114?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
-        alt="" class="rounded-lg min-w-full min-h-[300px] object-cover object-center">
-      <img
-        src="https://images.unsplash.com/photo-1520869578617-557561d7b114?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D% min-h-[300px]=format&fit=crop&w=2070&q=80"
-        alt="" class="rounded-lg min-w-full min-h-[300px] object-cover object-center">
+  <section class="page grid items-center gap-8 py-12 sm:py-16 lg:grid-cols-2 lg:gap-14">
+    <div class="grid h-[260px] grid-cols-2 grid-rows-2 gap-3 sm:h-[400px] sm:gap-4">
+      <img v-for="(picture, i) in pictures" :key="picture" :src="picture" alt="" loading="lazy"
+        class="h-full min-h-0 w-full rounded-2xl object-cover sm:rounded-3xl" :class="i === 0 ? 'row-span-2' : ''">
     </div>
-    <div class="flex flex-col flex-grow">
-      <h4 class="text-2xl text-seagreen tracking-tight mb-2">Subscribe For Offers</h4>
-      <h1 class="text-5xl text-oxford font-semibold tracking-tight leading-normal mb-6">Adventures Calling <br> You Guys!
-      </h1>
-      <h3 class="text-2xl tracking-tight leading-normal text-slate-500 mb-[72px]">The Brilliant reasons Entrada should be
-        your one-stop-shop!</h3>
-      <SubscribeForm />
-      <h3 class="text-base tracking-tight leading-normal text-slate-500 mb-[72px]">Expect a reply in 2-3 working days</h3>
+    <div>
+      <h2 class="h2">New dates and lower prices, once a month</h2>
+      <p class="mt-3 max-w-md leading-relaxed text-muted-foreground sm:text-lg">One letter with tours that open next month and the last free
+        seats. Leave your email and unsubscribe whenever you like.</p>
+      <SubscribeForm class="mt-6" />
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
-
+const pictures = ['/scenes/kolsai-golden-2.svg', '/scenes/dunes-dawn-1.svg', '/scenes/turkistan-dusk-2.svg']
 </script>
-
-<style scoped></style>

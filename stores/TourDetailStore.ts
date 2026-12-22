@@ -1,106 +1,126 @@
-import { defineStore } from 'pinia';
-import { useToast } from '~/hooks/use-toast';
-import tourService from '~/services/tour.service';
-import { useUserStore } from './UserStore';
-import type { RegTourStatusType, TourInfo } from '~/types/tour';
-import { addToRecentlyViewed } from '~/utils/utils';
-import { Like } from '~/types/client';
-
-
-export type RegisterTourValidator = {
-  date: Date
-  travelers: string
-  transports: string
-  status: RegTourStatusType
-  tourInfoId: string
-  userId: string
-}
-
-export type LikeTourValidator = {
-  userId: string
-  tourInfoId: string
-}
+import { defineStore } from 'pinia'
+import { useToast } from '~/hooks/use-toast'
+import tourService from '~/services/tour.service'
+import { useUserStore } from './UserStore'
+import type { TourInfo } from '~/types/tour'
+import { addToRecentlyViewed, errorMessage, isUnauthorized, isValidDateFormat, plural, toInputDate } from '~/utils/utils'
+import { transportOptions } from '~/constants/constants'
 
 export const useTourDetailStore = defineStore('TourDetailStore', () => {
   const { toast } = useToast()
   const userStore = useUserStore()
 
-  const tourInfo = ref<TourInfo>({} as TourInfo)
-  const isLiked = ref<boolean>(false)
+  const tourInfo = ref<TourInfo | null>(null)
+  const status = ref<'loading' | 'ready' | 'missing'>('loading')
+  const isLiked = computed(() => !!tourInfo.value && userStore.isLiked(tourInfo.value.id))
+  const itineraries = computed(() => [...(tourInfo.value?.itineraries ?? [])].sort((a, b) => Number(a.dayNumber) - Number(b.dayNumber)))
 
-  // Register Form
+  // Booking form
   const formDate = ref<string>('')
-  const formTravelers = ref<string>('')
-  const formTransports = ref<string>('')
+  const formAdults = ref<number>(2)
+  const formChildren = ref<number>(0)
+  const formTransports = ref<string>(transportOptions[0])
+  const isBooking = ref(false)
+  const isBooked = ref(false)
+  const people = computed(() => formAdults.value + formChildren.value)
+  const total = computed(() => (tourInfo.value?.price ?? 0) * people.value)
+
+  // Only those who have been on the tour write about it
+  const canReview = computed(() =>
+    !!userStore.user?.registeredTours?.some(booking => booking.status === 'closed' && booking.tourInfoId === tourInfo.value?.id))
+
+  const resetForm = () => {
+    formDate.value = tourInfo.value ? toInputDate(tourInfo.value.date) : ''
+    formAdults.value = Math.min(2, tourInfo.value?.groupSize ?? 2)
+    formChildren.value = 0
+    formTransports.value = transportOptions[0]
+    isBooked.value = false
+  }
 
   const getTourInfoById = async (id: string) => {
+    if (tourInfo.value?.id !== id) {
+      tourInfo.value = null
+      status.value = 'loading'
+    }
     try {
-      const data = await tourService.getTourInfoById(id)
-      // on success
-      tourInfo.value = data
-      if (tourInfo.value.likes?.find(like => like.userId === userStore.user?.id)) {
-        isLiked.value = true
-      }
+      tourInfo.value = await tourService.getTourInfoById(id)
+      status.value = 'ready'
+      resetForm()
       addToRecentlyViewed(tourInfo.value)
     } catch (error) {
-      // on error
-      toast.error({ message: 'Something went wrong' })
+      if (isUnauthorized(error)) {
+        userStore.askToLogin()
+        return
+      }
+      status.value = 'missing'
     }
   }
 
   const registerToTour = async () => {
+    if (!tourInfo.value) return
+    if (!isValidDateFormat(formDate.value) || formDate.value < toInputDate(new Date())) {
+      toast.error({ message: 'Choose a date from today on' })
+      return
+    }
+    if (!userStore.user) {
+      toast.success({ message: 'Log in to book this tour' })
+      userStore.askToLogin()
+      return
+    }
+    const travelers = [plural(formAdults.value, 'adult'), formChildren.value ? plural(formChildren.value, 'child', 'children') : '']
     try {
-      const isValidDate = isValidDateFormat(formDate.value)
-      if (!isValidDate) {
-        toast.error({ message: 'Invalid date format' })
-        formDate.value = ''
-        return
-      }
-
-      const payload: RegisterTourValidator = {
-        date: new Date(formDate.value),
-        travelers: formTravelers.value,
+      isBooking.value = true
+      await tourService.registerToTour({
+        date: new Date(`${formDate.value}T09:00:00`),
+        travelers: travelers.filter(Boolean).join(', '),
         transports: formTransports.value,
         status: 'pending',
-        userId: userStore.user!.id,
+        userId: userStore.user.id,
         tourInfoId: tourInfo.value.id,
-      }
-      await tourService.registerToTour(payload)
-
-      // on success
-      toast.success({ message: 'Register completed' })
-      formDate.value = ''
-      formTravelers.value = ''
-      formTransports.value = ''
+      })
+      await userStore.fetchUser()
+      isBooked.value = true
+      toast.success({ message: 'Booked. The tour is in “My tours”.' })
     } catch (error) {
-      toast.error({ message: 'Couldn\'t register you to tour' })
+      toast.error({ message: errorMessage(error, 'Could not book this tour') })
+    } finally {
+      isBooking.value = false
     }
   }
 
   const likeTour = async () => {
-    try {
-      isLiked.value = !isLiked.value
-      const payload: LikeTourValidator = {
-        tourInfoId: tourInfo.value.id,
-        userId: userStore.user!.id,
-      }
-      const message = await tourService.likeTour(payload)
+    if (tourInfo.value) await userStore.likeTour(tourInfo.value.id)
+  }
 
-      // on success
-      toast.success({ message, timeout: 2000 })
+  const reload = async () => {
+    if (tourInfo.value) tourInfo.value = await tourService.getTourInfoById(tourInfo.value.id)
+  }
+
+  const addReview = async (title: string, text: string) => {
+    try {
+      await tourService.createReview({ title, text, tourInfoId: tourInfo.value!.id, userId: userStore.user!.id })
+      await reload()
+      toast.success({ message: 'Thank you, your review is published' })
+      return true
     } catch (error) {
-      toast.error({ message: 'Couldn\'t add or remove this tour to your favorites' })
+      toast.error({ message: errorMessage(error, 'Could not publish the review') })
+      return false
+    }
+  }
+
+  const deleteReview = async (id: string) => {
+    try {
+      await tourService.deleteReview(id)
+      await reload()
+      toast.success({ message: 'Review deleted' })
+    } catch {
+      toast.error({ message: 'Could not delete the review' })
     }
   }
 
   return {
-    formDate,
-    formTravelers,
-    formTransports,
-    registerToTour,
-    likeTour,
-    tourInfo,
-    getTourInfoById,
-    isLiked,
+    tourInfo, status, isLiked, itineraries, getTourInfoById, likeTour,
+    formDate, formAdults, formChildren, formTransports, people, total, isBooking, isBooked, resetForm, registerToTour,
+    canReview, addReview, deleteReview,
   }
-});
+})

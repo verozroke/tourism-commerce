@@ -1,7 +1,27 @@
+const demo = process.env.NUXT_PUBLIC_DEMO === 'true'
+// For a static page without its own address (a file preview, a folder on GitHub Pages)
+const hashMode = process.env.HASH_ROUTER === 'true'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  css: ['~/assets/main.css', 'vuetify/lib/styles/main.sass', '@mdi/font/css/materialdesignicons.min.css',],
-  ssr: true,
+  // Tailwind goes last, so its responsive classes win over Vuetify
+  css: ['~/assets/vuetify.scss', '~/assets/main.css'],
+  // The demo keeps its data in the browser, there is nothing to render on a server
+  ssr: !demo,
+  devtools: { enabled: false },
+  runtimeConfig: {
+    public: {
+      // true: sample data instead of the API, see demo/README.md
+      demo,
+      // The address of tourism-commerce-backend
+      apiUrl: process.env.NUXT_PUBLIC_API_URL || 'http://localhost:4000',
+    },
+  },
+  router: {
+    options: { hashMode },
+  },
+  // Such a page is one bundle: no chunks to preload
+  vite: hashMode ? { build: { cssCodeSplit: false, modulePreload: false } } : {},
   postcss: {
     plugins: {
       tailwindcss: {},
@@ -11,46 +31,21 @@ export default defineNuxtConfig({
   build: {
     transpile: ['vuetify'],
   },
-  pinia: {
-    autoImports: [
-      'defineStore', // import { defineStore } from 'pinia'
-      ['defineStore', 'definePiniaStore'], // import { defineStore as definePiniaStore } from 'pinia'
-    ],
-  },
-  modules: [
-    // ...
-    '@pinia/nuxt',
-    // '@vite-pwa/nuxt',
-  ],
-  // runtimeConfig: {
-  //   app: {
-  //     BACKEND_URL: process.env.BACKEND_URL,
-  //   }
-  // },
-  // pwa: {
-  //   manifest: {
-  //     name: 'Touri',
-  //     short_name: 'Touri',
-  //     theme_color: '#28b0a6',
-  //     background_color: '#ffffff',
-  //     display: 'fullscreen',
-  //     orientation: 'portrait',
-  //     scope: '/',
-  //     start_url: '/',
-  //     icons: [
-  //       {
-  //         src: '/logo.png',
-  //         sizes: '144x144',
-  //         type: 'image/png'
-  //       }
-  //     ]
-  //   },
-  //   workbox: {
-  //     navigateFallback: '/'
-  //   }
-  // },
+  modules: ['@pinia/nuxt'],
   app: {
-    pageTransition: { name: 'page', mode: 'out-in' }
+    head: {
+      htmlAttrs: { lang: 'en' },
+      title: 'Touri',
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'description', content: 'Small group tours across Kazakhstan and Central Asia with local guides.' },
+        { name: 'theme-color', content: '#28b0a6' },
+      ],
+      link: [
+        { rel: 'icon', href: '/favicon.ico' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap' },
+      ],
+    },
   },
-
 })

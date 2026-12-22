@@ -5,7 +5,7 @@ import type {
   Tag,
 } from './filters'
 import type { InclusionType, Like } from './client'
-import { User } from './user'
+import type { User } from './user'
 
 
 export type DurationOption = 'Upto 1 Hour' | '1 to 4 Hours' | '4 Hours to 1 Day' | '1 to 3 Days' | '3 Days or More'

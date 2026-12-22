@@ -1,12 +1,13 @@
 {
-  "name": "nuxt-app",
+  "name": "touri",
   "private": true,
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "scenery": "node scripts/scenery/build.mjs"
   },
   "devDependencies": {
     "@nuxt/devtools": "latest",

@@ -1,81 +1,38 @@
 <template>
-  <div class="flex flex-col">
-    <!-- <VitePwaManifest /> -->
+  <v-app>
     <ToastProvider />
     <SearchProvider />
     <Navbar />
-    <NuxtPage>
-    </NuxtPage>
-  </div>
+    <div class="flex-1">
+      <NuxtPage />
+    </div>
+    <!-- on a tour page the booking bar covers the bottom of a phone screen -->
+    <Footer v-if="!isAuthPage" :class="route.path.startsWith('/toure/') ? 'pb-20 lg:pb-0' : ''" />
+  </v-app>
 </template>
 
-
 <script lang="ts" setup>
-import ToastProvider from './providers/ToastProvider.vue';
-import SearchProvider from './providers/SearchProvider.vue';
+import { useTheme } from 'vuetify'
+import ToastProvider from './providers/ToastProvider.vue'
+import SearchProvider from './providers/SearchProvider.vue'
+import { useSettingStore } from '~/stores/SettingStore'
+import { useUserStore } from '~/stores/UserStore'
 
-// const config = useRuntimeConfig()
+const route = useRoute()
+const theme = useTheme()
+const settingStore = useSettingStore()
+const userStore = useUserStore()
 
-let overflow: globalThis.ComputedRef<"hidden" | "auto"> | null = null
+const isAuthPage = computed(() => ['/login', '/register'].includes(route.path))
 
-// onMounted(() => {
-//   console.log(config.app.BACKEND_URL)
-// })
+onMounted(() => {
+  settingStore.loadTheme()
+  watch(() => settingStore.darkMode, dark => {
+    theme.global.name.value = dark ? 'dark' : 'light'
+    document.documentElement.classList.toggle('dark', dark)
+    settingStore.saveTheme()
+  }, { immediate: true })
 
-onMounted(() => nextTick(() => {
-  overflow = computed(() => {
-    if (window) {
-      return window.location.pathname === '/login' || window.location.pathname === '/register' ? 'hidden' : 'auto'
-    } else {
-      return 'auto'
-    }
-  })
-}))
+  userStore.fetchUser()
+})
 </script>
-
-
-<style>
-html,
-body {
-  overflow: v-bind(overflow);
-}
-
-::-webkit-scrollbar {
-  width: 13px;
-  background-color: transparent;
-}
-
-
-::-webkit-scrollbar-track {
-  background-color: transparent;
-  margin-block: .5em;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: rgba(47, 47, 47, 0.836);
-  border-radius: 100vw;
-  transition: .4s;
-  border: 4px solid rgba(0, 0, 0, 0);
-  background-clip: padding-box;
-}
-
-.page-enter-from {
-  opacity: 0;
-  transform: translateX(1000px);
-}
-
-.page-enter-active {
-  filter: blur(2px);
-  transition: all 0.3s ease-out;
-}
-
-.page-leave-to {
-  opacity: 0;
-  transform: translateX(-1000px);
-}
-
-.page-leave-active {
-  filter: blur(2px);
-  transition: all 0.3s ease-in;
-}
-</style>

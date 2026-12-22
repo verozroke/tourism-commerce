@@ -1,45 +1,26 @@
 <template>
-  <div class="w-full mt-14">
-    <div class="flex gap-16">
-      <v-icon class="text-gray-400" size="72px">mdi-map-plus</v-icon>
-      <div class="flex flex-col flex-grow">
-        <div class="tracking-wide text-oxford leading-normal text-base">{{ tourDetailStore.tourInfo.inclusionText }}</div>
-        <div class="mt-14 flex flex-col gap-5">
-          <InclusionItem v-for="item in (tourDetailStore.tourInfo.inclusions ? tourDetailStore.tourInfo.inclusions : [])"
-            :key="item.id" :type="item.type" :text="item.text" />
-          <!-- 
-          <div class="flex gap-2 items-center">
-            <v-icon class="text-seagreen" size='24px'>mdi-check-bold</v-icon>
-            <div class="text-oxford text-base">All breakfasts, 4 packed lunches, and 6 dinners</div>
-          </div>
-          <div class="flex gap-2 items-center">
-            <v-icon class="text-seagreen" size='24px'>mdi-check-bold</v-icon>
-            <div class="text-oxford text-base">All breakfasts, 4 packed lunches, and 6 dinners</div>
-          </div>
-          <div class="flex gap-2 items-center">
-            <v-icon class="text-seagreen" size='24px'>mdi-check-bold</v-icon>
-            <div class="text-oxford text-base">All breakfasts, 4 packed lunches, and 6 dinners</div>
-          </div>
-          <div class="flex gap-2 items-center">
-            <v-icon class="text-red-500" size='24px'>mdi-close</v-icon>
-            <div class="text-oxford text-base">All breakfasts, 4 packed lunches, and 6 dinners</div>
-          </div>
-          <div class="flex gap-2 items-center">
-            <v-icon class="text-red-500" size='24px'>mdi-close</v-icon>
-            <div class="text-oxford text-base">All breakfasts, 4 packed lunches, and 6 dinners</div>
-          </div> -->
-
-        </div>
+  <div>
+    <p class="leading-relaxed">{{ store.tourInfo?.inclusionText }}</p>
+    <div class="mt-6 grid gap-8 sm:grid-cols-2">
+      <div v-for="group in groups" :key="group.title">
+        <h3 class="font-semibold">{{ group.title }}</h3>
+        <ul class="mt-3 flex flex-col gap-3">
+          <InclusionItem v-for="item in group.items" :key="item.id" :type="item.type" :text="item.text" />
+        </ul>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useTourDetailStore } from '~/stores/TourDetailStore';
+import { useTourDetailStore } from '~/stores/TourDetailStore'
 
-const tourDetailStore = useTourDetailStore()
-
+const store = useTourDetailStore()
+const groups = computed(() => {
+  const items = store.tourInfo?.inclusions ?? []
+  return [
+    { title: 'Included', items: items.filter(item => item.type === 'Plus') },
+    { title: 'Not included', items: items.filter(item => item.type === 'Minus') },
+  ].filter(group => group.items.length)
+})
 </script>
-
-<style scoped></style>

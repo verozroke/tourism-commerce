@@ -1,28 +1,19 @@
 <template>
-  <div class="flex flex-col gap-16 py-20">
-    <div class="flex flex-col container px-0 w-full gap-4">
-      <h1 class="font-bold text-4xl  tracking-tight">Featured Tours</h1>
-      <div class="text-2xl text-oxford opacity-70 ">Timber Wolf Adventure is a Tanzanian based Tour Operator located in
-        Arusha. We specialize in both Treks and Safari to all Tanzania destinations and we offer you the unique
-        opportunity to climb Mt. Kilimanjaro and to explore the African plains with an experienced native team that offers
-        top quality large tour operator service and safety at local tour operator prices.</div>
+  <section class="page py-12 sm:py-16">
+    <CarouselButtonRow title="Featured tours" subtitle="Six trips our guides would take their own friends on.">
+      <NuxtLink to="/toures" class="link hidden h-11 shrink-0 items-center sm:flex">All tours</NuxtLink>
+    </CarouselButtonRow>
+    <div class="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3">
+      <TourCard v-for="tour in tourStore.featuredTours" :key="tour.id" :tour-info="tour" />
     </div>
-    <div class="grid grid-cols-3 grid-rows-2 container px-0 w-full gap-y-10 gap-x-8">
-      <RouterLink v-for="tour in tourStore.featuredTours" :key="tour.id" :to='`/toure/${tour.id}`'>
-        <TourCard :tourInfo="tour" />
-      </RouterLink>
-    </div>
-  </div>
+    <v-btn variant="outlined" block class="mt-5 sm:hidden" @click="router.push('/toures')">All tours</v-btn>
+  </section>
 </template>
 
 <script setup lang="ts">
-import { useTourStore } from '~/stores/TourStore';
+import { useTourStore } from '~/stores/TourStore'
+
+const router = useRouter()
 const tourStore = useTourStore()
-
-onMounted(async () => {
-  await tourStore.getFeaturedTours()
-})
-
+onMounted(() => tourStore.getFeaturedTours())
 </script>
-
-<style scoped></style>

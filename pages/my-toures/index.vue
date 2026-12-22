@@ -1,42 +1,27 @@
 <template>
-  <div class="absolute inset-0 py-28">
-    <div class="container px-24 py-5 flex flex-col justify-center items-center">
-      <div class="text-5xl font-bold w-full mt-4 leading-normal text-oxford">Your toures</div>
-      <div class="text-base font-medium w-full leading-10 text-slate-500">Lorem ipsum, dolor sit amet consectetur
-        adipisicing elit. Nostrum quasi odio ab facilis, exercitationem iure?
-      </div>
-      <MyToureFavourites />
+  <main class="page py-8 sm:py-12">
+    <h1 class="h1">My tours</h1>
+    <div v-if="myToureStore.loading" class="mt-8 grid gap-4">
+      <div v-for="i in 3" :key="i" class="h-40 animate-pulse rounded-3xl bg-muted" />
+    </div>
+    <div v-else class="mt-8 flex flex-col gap-12">
       <MyTourePending />
+      <MyToureFavourites />
       <MyToureClosed />
     </div>
-    <Footer />
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { useMyToureStore } from '~/stores/MyToureStore';
-import { useUserStore } from '~/stores/UserStore';
+import { useMyToureStore } from '~/stores/MyToureStore'
+import { useUserStore } from '~/stores/UserStore'
+
+useHead({ title: 'My tours | Touri' })
 
 const userStore = useUserStore()
 const myToureStore = useMyToureStore()
 
-useHead({
-  title: "My Toures | Touri"
-})
-
 onMounted(async () => {
-  window.scrollTo(0, 0)
-
-  await userStore.fetchUser()
-  if (!userStore.user) {
-    window.location.pathname = '/login'
-  }
-
-  await myToureStore.getFavorites()
-  await myToureStore.getPendings()
-  await myToureStore.getCloseds()
+  if (await userStore.requireUser()) await myToureStore.getAll()
 })
-
 </script>
-
-<style scoped></style>

@@ -1,35 +1,31 @@
 <template>
-  <div class="absolute inset-0 py-28">
-    <div class="flex items-center justify-center flex-col gap-5" style="height: calc(100vh - 112px);">
-      <div class="flex justify-start min-w-[400px]">
-        <HomeButton />
-      </div>
-      <div class="flex flex-col bg-gray-100 px-6 py-10 rounded-lg gap-2 min-w-[400px] max-h-[560px]">
-        <div class="text-oxford text-4xl font-bold leading-[48px]">Sign in</div>
-        <div class="text-xl text-slate-600 font-medium leading-5">Welcome back again!</div>
+  <main class="page flex min-h-[calc(100vh-80px)] flex-col items-center py-6 sm:justify-center sm:py-12">
+    <div class="w-full max-w-[420px]">
+      <HomeButton />
+      <div class="mt-2 rounded-3xl border bg-card p-5 sm:p-8">
+        <h1 class="h1">Sign in</h1>
+        <p class="mb-6 mt-2 text-muted-foreground">Welcome back. New here?
+          <NuxtLink :to="{ path: '/register', query: route.query }" class="link inline-flex min-h-[44px] items-center">Create an account</NuxtLink>
+        </p>
+        <AuthDemoButton />
         <AuthLoginForm />
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { useUserStore } from '~/stores/UserStore';
+import { useUserStore } from '~/stores/UserStore'
+import { redirectTarget } from '~/utils/utils'
 
-useHead({
-  title: "Sign In | Touri"
-})
+useHead({ title: 'Sign in | Touri' })
 
+const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
 
 onMounted(async () => {
-  window.scrollTo(0, 0)
   await userStore.fetchUser()
-
-  if (userStore.user) {
-    window.location.pathname = '/toures'
-  }
+  if (userStore.user) router.replace(redirectTarget(route.query.redirect))
 })
 </script>
-
-<style ></style>

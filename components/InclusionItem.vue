@@ -1,20 +1,12 @@
 <template>
-  <div class="flex gap-2 items-center">
-    <v-icon v-if="type === 'Plus'" class="text-seagreen" size='24px'>mdi-check</v-icon>
-    <v-icon v-if="type === 'Minus'" class="text-red-500" size='24px'>mdi-close</v-icon>
-    <div class="text-oxford text-base">{{ text }}</div>
-  </div>
+  <li class="flex items-start gap-3">
+    <v-icon size="22" :class="type === 'Plus' ? 'text-seagreen' : 'text-muted-foreground'">
+      {{ type === 'Plus' ? 'mdi-check' : 'mdi-minus' }}</v-icon>
+    <span>{{ text }}</span>
+  </li>
 </template>
 
 <script setup lang="ts">
-import type { InclusionType } from '~/types/client';
-
-
-defineProps<{
-  type: InclusionType,
-  text: string,
-}>()
-
+import type { InclusionType } from '~/types/client'
+defineProps<{ type: InclusionType; text: string }>()
 </script>
-
-<style scoped></style>

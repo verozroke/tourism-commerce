@@ -1,66 +1,23 @@
 <template>
-  <div @click="() => {
-    tourStore.specials.includes(text) ? tourStore.specials = tourStore.specials.filter(special => special !== text) : tourStore.specials.push(text)
-    tourStore.getTourInfos()
-    tourStore.getTourLength()
-  }" :class="{ 'active': tourStore.specials.includes(text) }" v-ripple
-    class="flex items-center text-white  w-full rounded-2xl p-4 gap-4 cursor-pointer card"
-    style="border: 1px solid #E9ECEF">
-    <div class="w-8 h-8 flex items-center justify-center">
-      <img :src="icon" class="w-8 h-8" alt="">
-    </div>
-    <div class="tracking-wide leading-normal text-seagreen font-medium text-sm ">{{ text }}</div>
-  </div>
+  <button type="button" :aria-pressed="active"
+    class="flex h-14 shrink-0 items-center gap-3 whitespace-nowrap rounded-2xl border px-4 text-sm font-medium transition-colors lg:justify-center"
+    :class="active ? 'border-seagreen bg-seagreen text-oxford' : 'bg-card hover:border-seagreen'" @click="toggle">
+    <img :src="icon" class="h-6 w-6 object-contain" :class="active ? 'brightness-0' : ''" alt="">
+    {{ text }}
+  </button>
 </template>
 
 <script setup lang="ts">
-import { useTourStore } from '~/stores/TourStore';
-import type { SpecialOption } from '~/types/tour';
+import { useTourStore } from '~/stores/TourStore'
+import type { SpecialOption } from '~/types/tour'
+
+const props = defineProps<{ icon?: string; text: string; value: SpecialOption }>()
 
 const tourStore = useTourStore()
+const active = computed(() => tourStore.specials.includes(props.value))
 
-defineProps<{
-  icon: string
-  text: SpecialOption
-}>()
-
+const toggle = () => {
+  tourStore.specials = active.value ? tourStore.specials.filter(item => item !== props.value) : [...tourStore.specials, props.value]
+  tourStore.getTourInfos()
+}
 </script>
-
-<style>
-.card {
-  transition: .2s;
-}
-
-.card.active {
-  background-color: #28B0A6 !important;
-  border: 1px solid #28B0A6 !important;
-  transition: .2s;
-}
-
-.card.active .text-sm {
-  color: #fff !important;
-  transition: .2s;
-}
-
-.card.active img {
-  filter: brightness(1000%);
-  transition: .2s;
-}
-
-
-.card:hover {
-  background-color: #28B0A6 !important;
-  border: 1px solid #28B0A6 !important;
-  transition: .2s;
-}
-
-.card:hover .text-sm {
-  color: white !important;
-  transition: .2s;
-}
-
-.card:hover img {
-  filter: brightness(1000%);
-  transition: .2s;
-}
-</style>

@@ -1,52 +1,26 @@
 <template>
-  <div class="min-w-[1350px] flex items-center gap-8">
-    <div class="bg-center bg-cover bg-no-repeat relative w-[512px] h-[470px] rounded-3xl"
-      :style="{ backgroundImage: `url(${imageUrl})` }">
-      <div
-        class="w-16 h-16 text-2xl tracking-tighter text-oxford rounded-ss-none rounded-ee-none rounded-3xl bg-white absolute -bottom-[1px] -left-[1px] flex items-center justify-center">
-        {{ '0' + index }}
+  <article class="grid h-full overflow-hidden rounded-3xl border bg-card sm:grid-cols-[42%_1fr]">
+    <img :src="tourGuide.imageUrl" :alt="`Portrait of ${tourGuide.fullname}`" loading="lazy"
+      class="aspect-square w-full object-cover sm:aspect-auto sm:h-full">
+    <div class="flex flex-col p-5 sm:p-8">
+      <h3 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ tourGuide.fullname }}</h3>
+      <p class="mt-3 leading-relaxed">{{ tourGuide.about }}</p>
+      <p class="mt-3 leading-relaxed text-muted-foreground">{{ tourGuide.journey }}</p>
+      <div v-if="links.length" class="mt-auto flex flex-wrap gap-x-5 pt-5">
+        <a v-for="link in links" :key="link.label" :href="link.href" target="_blank" rel="noopener" class="link flex h-11 items-center">{{ link.label }}</a>
       </div>
     </div>
-    <div class="flex flex-col">
-      <div class="text-2xl tracking-tight text-seagreen mb-2">Adventure Guru</div>
-      <div class="text-4xl text-oxford font-medium tracking-tight mb-12">{{ fullname }}</div>
-      <div class="mb-24 flex gap-16">
-        <div>
-          <div class="text-2xl text-oxford  tracking-tight mb-2">About</div>
-          <div class="text-base tracking-wide text-slate-500 max-w-[342px]">{{ about }}</div>
-        </div>
-        <div>
-          <div class="text-2xl text-oxford  tracking-tight mb-2">Journey</div>
-          <div class="text-base tracking-wide text-slate-500 max-w-[342px]">{{ journey }}</div>
-        </div>
-      </div>
-      <div class="flex gap-8 items-center">
-        <a :href="facebookLink" class="text-lg text-oxford hover:text-seagreen transition">Facebook</a>
-        <a :href="instagramLink" class="text-lg text-oxford hover:text-seagreen transition">Instagram</a>
-        <a :href="twitterLink" class="text-lg text-oxford hover:text-seagreen transition">Twitter</a>
-      </div>
-    </div>
-  </div>
+  </article>
 </template>
 
 <script setup lang="ts">
-import type { TourGuide } from '~/types/client';
+import type { TourGuide } from '~/types/client'
 
-const props = defineProps<{
-  tourGuide: TourGuide,
-  index: number
-}>()
+const props = defineProps<{ tourGuide: TourGuide }>()
 
-const {
-  fullname,
-  about,
-  journey,
-  imageUrl,
-  facebookLink,
-  instagramLink,
-  twitterLink
-} = props.tourGuide
-
+const links = computed(() => [
+  { label: 'Facebook', href: props.tourGuide.facebookLink },
+  { label: 'Instagram', href: props.tourGuide.instagramLink },
+  { label: 'Twitter', href: props.tourGuide.twitterLink },
+].filter(link => link.href))
 </script>
-
-<style scoped></style>

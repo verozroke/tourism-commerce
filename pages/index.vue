@@ -1,35 +1,25 @@
 <template>
-  <div class="absolute inset-0 py-28">
-    <HomeText />
+  <main>
+    <HomeHero />
     <HomeFeaturedToures />
     <HomeDestination />
     <HomeTourGuides />
     <HomeCheckAll />
     <HomeSubscribe />
-    <HomeLogos />
-    <HomeContactUs class="flex-grow" />
-    <Footer />
-
-  </div>
+    <HomeFaq />
+    <HomeContactUs />
+  </main>
 </template>
 
 <script setup lang="ts">
-import { useUserStore } from '~/stores/UserStore';
+useHead({ title: 'Touri: tours across Kazakhstan and Central Asia' })
 
+const route = useRoute()
 
-useHead({
-  title: 'Home | Touri'
-})
-
-
-const userStore = useUserStore()
-
-onMounted(async () => {
-  window.scrollTo(0, 0)
-  await userStore.fetchUser()
-})
-
-
+// Links to "FAQ" and "Write to us" from any page. The lists above load after the page, so scroll again when they are in.
+const scrollToHash = () => {
+  if (/^#[\w-]+$/.test(route.hash)) document.querySelector(route.hash)?.scrollIntoView()
+}
+onMounted(() => { [50, 700].forEach(delay => setTimeout(scrollToHash, delay)) })
+watch(() => route.hash, () => nextTick(scrollToHash))
 </script>
-
-<style scoped></style>

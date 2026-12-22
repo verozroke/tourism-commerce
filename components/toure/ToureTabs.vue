@@ -1,34 +1,26 @@
 <template>
   <div>
-    <v-tabs v-model="tab" color="#28B0A6">
-      <v-tab value="Overview" style="font-weight: 300; text-transform: none">Overview</v-tab>
-      <v-tab value="Itinerary" style="font-weight: 300; text-transform: none">Itinerary</v-tab>
-      <v-tab value="Inclusions" style="font-weight: 300; text-transform: none">Inclusions</v-tab>
-      <v-tab value="Reviews" style="font-weight: 300; text-transform: none">Reviews</v-tab>
-      <v-tab value="FAQ" style="font-weight: 300; text-transform: none">FAQ</v-tab>
+    <v-tabs v-model="tab" color="primary" class="border-b" density="default" show-arrows>
+      <v-tab v-for="name in tabs" :key="name" :value="name" size="default" variant="text" rounded="0" class="px-3 sm:px-4">
+        {{ name }}<span v-if="name === 'Reviews' && reviews" class="ml-1.5 text-muted-foreground">{{ reviews }}</span></v-tab>
     </v-tabs>
-    <v-window v-model="tab">
-      <v-window-item value="Overview">
-        <ToureTabOverview />
-      </v-window-item>
-      <v-window-item value="Itinerary">
-        <ToureTabItinerary />
-      </v-window-item>
-      <v-window-item value="Inclusions">
-        <ToureTabInclusions />
-      </v-window-item>
-      <v-window-item value="Reviews">
-        <ToureTabReviews />
-      </v-window-item>
-      <v-window-item value="FAQ">
-        <ToureTabFAQ />
-      </v-window-item>
+    <v-window v-model="tab" :touch="false" class="pt-6">
+      <v-window-item value="Overview"><ToureTabOverview /></v-window-item>
+      <v-window-item value="Itinerary"><ToureTabItinerary /></v-window-item>
+      <v-window-item value="Inclusions"><ToureTabInclusions /></v-window-item>
+      <v-window-item value="Reviews"><ToureTabReviews /></v-window-item>
+      <v-window-item value="FAQ"><ToureTabFAQ /></v-window-item>
     </v-window>
   </div>
 </template>
 
 <script setup lang="ts">
-const tab = ref('')
-</script>
+import { useTourDetailStore } from '~/stores/TourDetailStore'
 
-<style scoped></style>
+const tabs = ['Overview', 'Itinerary', 'Inclusions', 'Reviews', 'FAQ']
+const route = useRoute()
+const store = useTourDetailStore()
+
+const tab = ref(tabs.find(name => name === route.query.tab) ?? 'Overview')
+const reviews = computed(() => store.tourInfo?.reviews?.length)
+</script>

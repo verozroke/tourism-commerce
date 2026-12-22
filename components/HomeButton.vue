@@ -1,12 +1,7 @@
 <template>
-  <v-btn @click="() => router.push('/')" variant="text" color="#1D293F" size="large" style="text-transform: none;"
-    prepend-icon="mdi-home">
-    Home
-  </v-btn>
+  <v-btn variant="text" prepend-icon="mdi-arrow-left" class="-ml-3" @click="router.push('/')">Home</v-btn>
 </template>
 
 <script setup lang="ts">
 const router = useRouter()
 </script>
-
-<style scoped></style>

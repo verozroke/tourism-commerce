@@ -1,96 +1,84 @@
-import { useToast } from "~/hooks/use-toast";
-import { TourInfo } from "~/types/tour";
+import type { TourInfo } from '~/types/tour'
 
 export const debounce = (fn: Function, ms = 300) => {
-  let timeoutId: ReturnType<typeof setTimeout>;
+  let timeoutId: ReturnType<typeof setTimeout>
   return function (this: any, ...args: any[]) {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => fn.apply(this, args), ms);
-  };
-};
-
-export const copyToureLink = (id: string) => {
-  const { toast } = useToast()
-  const link = `${window.origin}/toure/${id}`
-  navigator.clipboard.writeText(link);
-  toast.copied({ message: 'URL Copied successfully' })
+    clearTimeout(timeoutId)
+    timeoutId = setTimeout(() => fn.apply(this, args), ms)
+  }
 }
 
+// Works without the clipboard permission too (http, frames)
+export const copyText = async (text: string) => {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    const area = document.createElement('textarea')
+    area.value = text
+    area.style.cssText = 'position:fixed;opacity:0'
+    document.body.appendChild(area)
+    area.select()
+    let done = false
+    try { done = document.execCommand('copy') } catch { /* the caller tells the user */ }
+    area.remove()
+    return done
+  }
+}
 
 export function isValidUrl(url: string) {
   try {
-    new URL(url);
-    return true;
-  } catch (error) {
-    return false;
+    return ['http:', 'https:'].includes(new URL(url).protocol)
+  } catch {
+    return false
   }
 }
+
+export const isEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email ?? '')
 
 export function isValidDateFormat(dateString: string) {
-  const dateFormatRegex = /^\d{4}-\d{2}-\d{2}$/;
-
-  if (!dateFormatRegex.test(dateString)) {
-    return false;
-  }
-
-  const [year, month, day] = dateString.split('-');
-  const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-
-  return (
-    date.getFullYear() === parseInt(year) &&
-
-    date.getMonth() + 1 === parseInt(month) &&
-    date.getDate() === parseInt(day)
-  );
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return false
+  const [year, month, day] = dateString.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+  return date.getFullYear() === year && date.getMonth() + 1 === month && date.getDate() === day
 }
 
+export const formatDate = (date: Date | string) =>
+  new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
+// Local date for <input type="date">
+export const toInputDate = (date: Date | string) => {
+  const d = new Date(date)
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
+}
+
+export const formatPrice = (price: number) => `$${Number(price).toLocaleString('en-US')}`
+
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+// Text from the server when it has one ("Email already taken"), otherwise ours
+export const errorMessage = (error: any, fallback: string) => {
+  const message = error?.response?.data?.message
+  return (Array.isArray(message) ? message[0] : message) || fallback
+}
+export const isUnauthorized = (error: any) => error?.response?.status === 401
+
+export const scrollRow = (row: HTMLElement | null | undefined, direction: 1 | -1) =>
+  row?.scrollTo({ left: row.scrollLeft + direction * row.clientWidth * 0.85, behavior: 'smooth' })
+
+const RECENT_KEY = 'recentlyViewed'
+export function getRecentlyViewed(): TourInfo[] {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')
+  } catch {
+    return []
+  }
+}
 export function addToRecentlyViewed(item: TourInfo) {
-  const maxItems = 10;
-  let recentlyViewedItems: TourInfo[] = JSON.parse(localStorage.getItem('recentlyViewed')!) || [];
-  const isIn = recentlyViewedItems.find(tour => tour.id === item.id);
-
-  if (!!isIn) {
-    const itemIndex = recentlyViewedItems.indexOf(isIn);
-    recentlyViewedItems.splice(itemIndex, 1);
-  }
-
-  recentlyViewedItems.unshift(item);
-  recentlyViewedItems = recentlyViewedItems.slice(0, maxItems);
-  localStorage.setItem('recentlyViewed', JSON.stringify(recentlyViewedItems));
+  const items = [item, ...getRecentlyViewed().filter(tour => tour.id !== item.id)].slice(0, 10)
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(items)) } catch { /* private mode */ }
 }
 
-export function formatDate(inputDate: Date) {
-  const date = new Date(inputDate);
-  const formattedDate = date.toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric'
-  });
-
-  const day = date.getDate();
-  let daySuffix;
-  if (day >= 11 && day <= 13) {
-    daySuffix = 'th';
-  } else {
-    switch (day % 10) {
-      case 1:
-        daySuffix = 'st';
-        break;
-      case 2:
-        daySuffix = 'nd';
-        break;
-      case 3:
-        daySuffix = 'rd';
-        break;
-      default:
-        daySuffix = 'th';
-    }
-  }
-
-  return `${day}${daySuffix}, ${formattedDate}`;
-}
-
-export const isEmail = (email: string): boolean => {
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailPattern.test(email);
-}
+// Where to go after login: only a page of this site
+export const redirectTarget = (value: unknown) =>
+  typeof value === 'string' && /^\/(?![/\\])/.test(value) && !/^\/(login|register)/.test(value) ? value : '/toures'

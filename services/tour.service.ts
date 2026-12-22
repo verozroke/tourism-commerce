@@ -1,181 +1,140 @@
-import axios from "axios";
-import type { LikeTourValidator, RegisterTourValidator } from "~/stores/TourDetailStore";
-import type { MessageResponse } from "~/types/response";
+import axios from 'axios'
+import type { MessageResponse } from '~/types/response'
 import type {
-  DurationOption,
   AgeGroupOption,
-  TagOption,
+  DurationOption,
+  RegTourStatusType,
+  Review,
   SortByOption,
   SpecialOption,
-  TourInfo
-} from "~/types/tour";
+  TagOption,
+  TourInfo,
+} from '~/types/tour'
 
-export type QueryParams = {
+export type RegisterTourValidator = {
+  date: Date
+  travelers: string
+  transports: string
+  status: RegTourStatusType
+  tourInfoId: string
+  userId: string
+}
+export type LikeTourValidator = { userId: string; tourInfoId: string }
+export type ReviewValidator = { title: string; text: string; userId: string; tourInfoId: string }
+
+export type TourLengthQueryParams = {
+  search?: string
+  priceRange?: [minPrice: number, maxPrice: number]
   durations?: DurationOption[]
   ageGroups?: AgeGroupOption[]
+  dateRange?: [from: string, to: string]
+  specials?: SpecialOption[]
   tags?: TagOption[]
+}
+export type QueryParams = TourLengthQueryParams & {
   sortBy: SortByOption
   desc?: boolean
-  dateRange?: [from: string, to: string]
-  priceRange?: [minPrice: number, maxPrice: number]
-  specials?: SpecialOption[]
-  limit: number,
-  page: number,
-}
-export type TourLengthQueryParams = {
-  priceRange?: [minPrice: number, maxPrice: number]
-  durations?: DurationOption[]
-  ageGroups?: AgeGroupOption[]
-  dateRange?: [from: string, to: string]
-  specials?: SpecialOption[]
-  tags?: TagOption[]
+  limit: number
+  page: number
 }
 
 class TourService {
-  baseUrl: string;
-  constructor(baseUrl: string) {
-    this.baseUrl = baseUrl
+  async registerToTour(body: RegisterTourValidator) {
+    await axios.post('/registered-tours/registered-tour', body)
   }
 
-  async registerToTour(body: RegisterTourValidator) {
-    const { data } = await axios.post<MessageResponse>(`${this.baseUrl}/registered-tours/registered-tour`, body, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
-    return data.message
+  async cancelRegistration(id: string) {
+    await axios.delete(`/registered-tours/registered-tour/${id}`)
   }
 
   async likeTour(body: LikeTourValidator) {
-    const { data } = await axios.post<MessageResponse>(`${this.baseUrl}/likes/like`, body, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+    const { data } = await axios.post<MessageResponse>('/likes/like', body)
     return data.message
   }
 
-  async getFavourites(userId: string): Promise<TourInfo[]> {
-    const { data } = await axios.get<TourInfo[]>(`${this.baseUrl}/tour-infos/${userId}/favourites`, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+  async createReview(body: ReviewValidator) {
+    const { data } = await axios.post<Review>('/reviews/review', body)
     return data
   }
 
-  async getPendings(userId: string): Promise<TourInfo[]> {
-    const { data } = await axios.get<TourInfo[]>(`${this.baseUrl}/registered-tours/${userId}/pending`, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
+  async deleteReview(id: string) {
+    await axios.delete(`/reviews/review/${id}`)
+  }
 
+  async getFavourites(userId: string) {
+    const { data } = await axios.get<TourInfo[]>(`/tour-infos/${userId}/favourites`)
     return data
   }
 
-  async getCloseds(userId: string): Promise<TourInfo[]> {
-    const { data } = await axios.get<TourInfo[]>(`${this.baseUrl}/registered-tours/${userId}/closed`, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+  async getPendings(userId: string) {
+    const { data } = await axios.get<TourInfo[]>(`/registered-tours/${userId}/pending`)
     return data
   }
 
+  async getCloseds(userId: string) {
+    const { data } = await axios.get<TourInfo[]>(`/registered-tours/${userId}/closed`)
+    return data
+  }
 
-  async getTourLength(query: TourLengthQueryParams): Promise<number> {
-    const resultQuery = this.getResultQuery(query)
-    const { data }: { data: { length: number } } = await axios.get(resultQuery, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+  async getTourLength(query: TourLengthQueryParams) {
+    const { data } = await axios.get<{ length: number }>(`/tour-infos/length?${this.getResultQuery(query)}`)
     return data.length
   }
 
-  async getTourInfos(query: QueryParams): Promise<TourInfo[]> {
-    const { limit, page } = query
-
-    const resultQuery = this.getResultQuery(query) + `&page=${page}&limit=${limit}`
-    const { data } = await axios.get<TourInfo[]>(resultQuery, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+  async getTourInfos(query: QueryParams) {
+    const params = this.getResultQuery(query)
+    params.set('sortBy', query.sortBy)
+    params.set('desc', String(!!query.desc))
+    params.set('page', String(query.page))
+    params.set('limit', String(query.limit))
+    const { data } = await axios.get<TourInfo[]>(`/tour-infos?${params}`)
     return data
   }
 
-  async getFeaturedTours(): Promise<TourInfo[]> {
-    const { data } = await axios.get<TourInfo[]>(`${this.baseUrl}/tour-infos/featured`, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+  async getFeaturedTours() {
+    const { data } = await axios.get<TourInfo[]>('/tour-infos/featured')
     return data
   }
 
-  async getTopDestinations(): Promise<TourInfo[]> {
-    const { data } = await axios.get<TourInfo[]>(`${this.baseUrl}/tour-infos/top-destinations`, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+  async getTopDestinations() {
+    const { data } = await axios.get<TourInfo[]>('/tour-infos/top-destinations')
     return data
   }
 
-  async getTourInfoById(id: string): Promise<TourInfo> {
-    const { data } = await axios.get<TourInfo>(`${this.baseUrl}/tour-infos/tour-info/${id}`, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+  async getTourInfoById(id: string) {
+    const { data } = await axios.get<TourInfo>(`/tour-infos/tour-info/${id}`)
     return data
   }
 
-  async search(query: string): Promise<TourInfo[]> {
-    const { data } = await axios.get<TourInfo[]>(`${this.baseUrl}/tour-infos/search/${query}`, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+  async search(query: string) {
+    const { data } = await axios.get<TourInfo[]>(`/tour-infos/search/${encodeURIComponent(query)}`)
     return data
   }
 
-  getResultQuery(query: QueryParams | TourLengthQueryParams): string {
-    const { tags, ageGroups, specials, durations, priceRange, dateRange } = query
-    const queryTags = tags?.map(tag => `tags[]=${tag}`).join('&')
-    const queryAgeGroups = ageGroups?.map(ageGroup => `ageGroups[]=${ageGroup.replace('&', '%26')}`).join('&')
-    const querySpecials = specials?.map(special => `specials[]=${special}`).join('&')
-    const queryDurations = durations?.map(duration => `durations[]=${duration}`).join('&')
-    const minValue = priceRange ? priceRange[0] : 0
-    const maxValue = priceRange ? priceRange[1] : 7500
-    const from = dateRange ? dateRange[0] : '1970-01-01';
-    const to = dateRange ? dateRange[1] : '2023-10-23';
-    return `${this.baseUrl}/tour-infos/length?${queryTags}&${queryAgeGroups}&${querySpecials}&${queryDurations}&priceRange[]=${minValue}&priceRange[]=${maxValue}&dateRange[]=${from}&dateRange[]=${to}`
+  // Filters shared by the list and by the counter. An empty filter is left out, the server then ignores it.
+  getResultQuery({ tags, ageGroups, specials, durations, priceRange, dateRange, search }: TourLengthQueryParams) {
+    const params = new URLSearchParams()
+    const add = (key: string, values: string[] = []) => values.forEach(value => params.append(`${key}[]`, value))
+
+    add('tags', tags)
+    add('ageGroups', ageGroups)
+    add('specials', specials)
+    add('durations', durations)
+    add('priceRange', (priceRange ?? [0, MAX_PRICE]).map(String))
+    const [from, to] = dateRange ?? ['', '']
+    // Without an upper limit the server shows only tours that have already started
+    add('dateRange', [from || '1970-01-01', to ? `${to}T23:59:59` : inTwoYears()])
+    if (search) params.set('search', search)
+
+    return params
   }
 }
 
-const tourService = new TourService('http://localhost:4000');
-export default tourService
+const MAX_PRICE = 7500
+const inTwoYears = () => {
+  const date = new Date()
+  date.setFullYear(date.getFullYear() + 2)
+  return date.toISOString().slice(0, 10)
+}
+
+export default new TourService()

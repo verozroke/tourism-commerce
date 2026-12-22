@@ -1,45 +1,60 @@
 <template>
-  <div class="fixed top-0 inset-x-0 h-fit shadow-md  bg-white z-10 py-8">
-    <div class="container flex items-center gap-24">
-      <nuxt-link to="/" class="ml-16">
-        <div class="flex items-center gap-3">
-          <img src="/logo.png" class="h-10 w-10" alt="Touri Logo">
-          <h1 class="text-3xl font-semibold text-oxford">Touri</h1>
-        </div>
-      </nuxt-link>
-      <div class="flex gap-12 items-center flex-grow">
-        <NuxtLink to="/" class="font-medium text-xl text-oxford hover:text-seagreen transition-all duration-200">Home
-        </NuxtLink>
-        <NuxtLink to="/toures" class="font-medium text-xl text-oxford hover:text-seagreen transition-all duration-200">
-          Toures</NuxtLink>
-        <NuxtLink to="/" class="font-medium text-xl text-oxford hover:text-seagreen transition-all duration-200">FAQ
-        </NuxtLink>
-        <NuxtLink to="/" class="font-medium text-xl text-oxford hover:text-seagreen  duration-200">Specials
-        </NuxtLink>
-        <v-btn variant="text" icon="mdi-magnify" @click="() => {
-          searchStore.dialog = true
-        }" class="-ml-4" style="color: #1D293F"></v-btn>
-      </div>
-      <div v-if="!userStore.user" class="flex gap-5">
-        <v-btn rounded="xl" @click="() => router.push('/login')" class="tracking-tight text" variant="text" size="large"
-          style="text-transform: none; font-size: 20px !important;">Log in</v-btn>
-        <v-btn color="#28B0A6" @click="() => router.push('/register')" class="text-white tracking-tight" variant="flat"
-          size="large" rounded="xl" style="text-transform: none; font-size: 20px !important;">Sign
-          up</v-btn>
-      </div>
-      <UserAvatar v-if="userStore.user" />
+  <header class="sticky top-0 z-20 border-b bg-background">
+    <div class="page flex h-16 items-center gap-2 lg:h-20 lg:gap-8">
+      <NuxtLink to="/" class="mr-auto flex h-11 items-center gap-2.5 lg:mr-0" aria-label="Touri, home">
+        <img :src="logo" class="h-8 w-8 lg:h-9 lg:w-9" alt="">
+        <span class="text-xl font-semibold tracking-tight lg:text-2xl">Touri</span>
+      </NuxtLink>
+      <nav class="mr-auto hidden items-center gap-1 lg:flex">
+        <NuxtLink v-for="link in links" :key="link.label" :to="link.to"
+          class="flex h-11 items-center rounded-lg px-4 font-medium transition-colors hover:text-ink">{{ link.label }}</NuxtLink>
+      </nav>
+      <v-btn variant="text" icon="mdi-magnify" size="default" aria-label="Search tours" @click="searchStore.dialog = true" />
+      <template v-if="!userStore.user">
+        <v-btn class="hidden lg:inline-grid" variant="text" @click="router.push('/login')">Log in</v-btn>
+        <v-btn class="hidden sm:inline-grid" color="primary" @click="router.push('/register')">Sign up</v-btn>
+      </template>
+      <UserAvatar v-else />
+      <v-btn class="-mr-2 lg:hidden" variant="text" size="default" :icon="menu ? 'mdi-close' : 'mdi-menu'"
+        :aria-label="menu ? 'Close menu' : 'Open menu'" :aria-expanded="menu" @click="menu = !menu" />
     </div>
-  </div>
+    <nav v-if="menu" class="border-t bg-background lg:hidden">
+      <div class="page flex flex-col py-3">
+        <NuxtLink v-for="link in links" :key="link.label" :to="link.to" class="flex h-12 items-center text-lg font-medium"
+          @click="menu = false">{{ link.label }}</NuxtLink>
+        <NuxtLink v-if="userStore.user" to="/my-toures" class="flex h-12 items-center text-lg font-medium" @click="menu = false">
+          My tours</NuxtLink>
+        <div v-else class="mt-3 grid grid-cols-2 gap-3 pb-2">
+          <v-btn variant="outlined" @click="go('/login')">Log in</v-btn>
+          <v-btn color="primary" @click="go('/register')">Sign up</v-btn>
+        </div>
+      </div>
+    </nav>
+  </header>
 </template>
 
 <script setup lang="ts">
-import { useUserStore } from '~/stores/UserStore';
-import { useSearchStore } from '~/stores/SearchStore';
+import { useUserStore } from '~/stores/UserStore'
+import { useSearchStore } from '~/stores/SearchStore'
+
+const logo = '/logo.png'
+const links = [
+  { label: 'Home', to: '/' },
+  { label: 'Tours', to: '/toures' },
+  { label: 'Specials', to: { path: '/toures', query: { special: 'Touri specials' } } },
+  { label: 'FAQ', to: { path: '/', hash: '#faq' } },
+]
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const searchStore = useSearchStore()
+const menu = ref(false)
 
+const go = (path: string) => {
+  menu.value = false
+  router.push(path)
+}
+
+watch(() => route.fullPath, () => { menu.value = false })
 </script>
-
-<style scoped></style>

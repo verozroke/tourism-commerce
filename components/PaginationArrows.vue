@@ -1,15 +1,16 @@
 <template>
-  <v-pagination @update:model-value="async (value) => {
-    tourStore.page = value
-    await tourStore.getTourInfos()
-    await tourStore.getTourLength()
-  }" color="#28B0A6" v-model="tourStore.page" :length="tourStore.pagesLength" rounded="circle"></v-pagination>
+  <v-pagination v-if="tourStore.pagesLength > 1" :model-value="tourStore.page" :length="tourStore.pagesLength" :total-visible="5"
+    active-color="primary" density="comfortable" rounded="circle" @update:model-value="change" />
 </template>
 
 <script setup lang="ts">
-import { useTourStore } from '~/stores/TourStore';
+import { useTourStore } from '~/stores/TourStore'
+
 const tourStore = useTourStore()
+const emit = defineEmits<{ change: [] }>()
 
+const change = async (value: number) => {
+  await tourStore.getPage(value)
+  emit('change')
+}
 </script>
-
-<style scoped></style>

@@ -1,55 +1,29 @@
-import axios from "axios";
-import type { LoginUserValidator } from "@/components/auth/LoginForm.vue";
-import type { RegisterUserValidator } from "@/components/auth/RegisterForm.vue";
-import type { User } from "~/types/user";
+import axios from 'axios'
+import type { User } from '~/types/user'
+
+export type LoginUserValidator = { email: string; password: string }
+export type RegisterUserValidator = { email: string; name: string; password: string }
 
 class AuthService {
-  baseUrl: string;
-  constructor(baseUrl: string) {
-    this.baseUrl = baseUrl
-  }
-
   async login(body: LoginUserValidator) {
-    const { data } = await axios.post(`${this.baseUrl}/auth/signin`, body, {
-      withCredentials: true,
-      httpsAgent: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+    const { data } = await axios.post('/auth/signin', body)
     return data
   }
 
   async register(body: RegisterUserValidator) {
-    const { data } = await axios.post(`${this.baseUrl}/auth/signup`, body, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
+    const { data } = await axios.post('/auth/signup', body)
     return data
   }
 
   async fetchUser() {
-    const { data } = await axios.get(`${this.baseUrl}/users/hash`, {
-      withCredentials: true,
-    })
-
+    const { data } = await axios.get('/users/hash')
     return data.user as User
   }
 
   async signOut() {
-    const { data } = await axios.get(`${this.baseUrl}/auth/signout`, {
-      withCredentials: true,
-    })
-
+    const { data } = await axios.get('/auth/signout')
     return data
   }
 }
 
-
-
-const authService = new AuthService('http://localhost:4000');
-export default authService
+export default new AuthService()

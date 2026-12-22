@@ -1,0 +1,15 @@
+// Vuetify without its utility classes: they are !important and clash with Tailwind.
+@use 'vuetify/lib/styles/generic';
+@use 'vuetify/lib/styles/elements';
+
+// Material Design Icons, woff2 only
+@import '@mdi/font/scss/variables';
+@import '@mdi/font/scss/functions';
+@import '@mdi/font/scss/core';
+@import '@mdi/font/scss/icons';
+
+@font-face {
+  font-family: 'Material Design Icons';
+  src: url('@mdi/font/fonts/materialdesignicons-webfont.woff2') format('woff2');
+  font-display: block;
+}

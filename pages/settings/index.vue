@@ -1,63 +1,34 @@
 <template>
-  <div class="absolute inset-0 py-28">
-    <div class="container px-24 py-5">
-      <div class="text-5xl font-bold w-full mt-4 leading-normal text-oxford">Settings</div>
-      <div class="text-base font-medium w-full leading-10 text-slate-500">Lorem ipsum, dolor sit amet consectetur
-        adipisicing elit. Nostrum quasi odio ab facilis, exercitationem iure?
+  <main class="page py-8 sm:py-12">
+    <h1 class="h1">Settings</h1>
+    <div v-if="userStore.user" class="mt-6 grid gap-6 sm:mt-8 md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
+      <div role="tablist" class="flex gap-2 self-start md:flex-col">
+        <button v-for="item in tabs" :key="item.value" type="button" role="tab" :aria-selected="settingStore.tab === item.value"
+          class="flex h-12 flex-1 items-center justify-center gap-3 rounded-xl px-4 font-medium transition-colors md:flex-none md:justify-start"
+          :class="settingStore.tab === item.value ? 'bg-muted' : 'text-muted-foreground hover:text-foreground'" @click="settingStore.tab = item.value">
+          <v-icon size="20">{{ item.icon }}</v-icon>{{ item.label }}</button>
       </div>
+      <SettingsAccount v-if="settingStore.tab === 'account'" />
+      <SettingsTheme v-else />
     </div>
-    <div class="container px-24 py-5 flex gap-4 justify-center">
-      <v-tabs align-tabs="start" class="w-48" density="compact" v-model="settingStore.tab" direction="vertical"
-        color="#28B0A6">
-        <v-tab style="text-transform: none;" value="account">
-          <v-icon start>
-            mdi-account
-          </v-icon>
-          Account
-        </v-tab>
-        <v-tab style="text-transform: none;" value="theme">
-          <v-icon start>
-            mdi-theme-light-dark
-          </v-icon>
-          Theme
-        </v-tab>
-      </v-tabs>
-      <v-window class="flex-grow" v-model="settingStore.tab">
-        <v-window-item value="account">
-          <SettingsAccount />
-        </v-window-item>
-        <v-window-item value="theme">
-          <SettingsTheme />
-        </v-window-item>
-      </v-window>
-      <!-- <div class=""></div> -->
-    </div>
-    <Footer />
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { useSettingStore } from '~/stores/SettingStore';
-import { useUserStore } from '~/stores/UserStore';
+import { useSettingStore } from '~/stores/SettingStore'
+import { useUserStore } from '~/stores/UserStore'
+
+useHead({ title: 'Settings | Touri' })
 
 const settingStore = useSettingStore()
 const userStore = useUserStore()
 
-useHead({
-  title: "Settings | Touri"
-})
+const tabs = [
+  { value: 'account', label: 'Account', icon: 'mdi-account-outline' },
+  { value: 'theme', label: 'Theme', icon: 'mdi-theme-light-dark' },
+]
 
 onMounted(async () => {
-  window.scrollTo(0, 0)
-
-  await userStore.fetchUser()
-  if (!userStore.user) {
-    window.location.pathname = '/login'
-  }
-
-  settingStore.setBasicValues()
+  if (await userStore.requireUser()) settingStore.setBasicValues()
 })
-
 </script>
-
-<style scoped></style>

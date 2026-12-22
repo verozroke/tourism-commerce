@@ -1,28 +1,20 @@
 <template>
-  <div class="flex flex-col gap-16 py-20">
-    <CarouselButtonRow title="Tour Guides" :moveCallbacks="[leftMove, rightMove]"
-      subtitle="Sost Brilliant reasons Entrada should be your one-stop-shop!" />
-    <TourGuidesCarousel />
-  </div>
+  <section class="page py-12 sm:py-16">
+    <CarouselButtonRow title="Tour guides" subtitle="People who live near the places they show."
+      :move-callbacks="[() => scrollRow(row, -1), () => scrollRow(row, 1)]" />
+    <div ref="row" class="row-scroll -mx-4 mt-6 gap-4 px-4 sm:mx-0 sm:mt-8 sm:px-0">
+      <div v-for="guide in tourStore.guides" :key="guide.id" class="w-[82%] shrink-0 snap-center sm:w-[640px] sm:snap-start">
+        <TourGuideCard :tour-guide="guide" />
+      </div>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
-import { useTourStore } from '~/stores/TourStore';
+import { useTourStore } from '~/stores/TourStore'
+import { scrollRow } from '~/utils/utils'
+
 const tourStore = useTourStore()
-const currentSlide = ref<number>(0)
-
-const leftMove = () => {
-  const tourGuidesRow: HTMLElement = document.getElementsByClassName('toure-guide-carousel')[0] as HTMLElement
-  currentSlide.value = currentSlide.value === 0 ? 1 : currentSlide.value - 1
-  tourGuidesRow.style.transform = `translateX(-${currentSlide.value * 1420}px)`
-}
-
-const rightMove = () => {
-  const tourGuidesRow: HTMLElement = document.getElementsByClassName('toure-guide-carousel')[0] as HTMLElement
-  currentSlide.value = currentSlide.value === tourStore.guides.length - 1 ? currentSlide.value - 1 : currentSlide.value + 1
-  tourGuidesRow.style.transform = `translateX(-${currentSlide.value * 1420}px)`
-}
-
+const row = ref<HTMLElement | null>(null)
+onMounted(() => tourStore.getTourGuides())
 </script>
-
-<style scoped></style>

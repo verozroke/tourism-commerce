@@ -1,23 +1,11 @@
-import axios from "axios"
+import axios from 'axios'
+import type { MessageResponse } from '~/types/response'
 
 class EmailService {
-  baseUrl: string;
-  constructor(baseUrl: string) {
-    this.baseUrl = baseUrl
-  }
-
   async sendEmail({ email }: { email: string }) {
-    const { data } = await axios.post(`${this.baseUrl}/emails/email`, { email }, {
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      }
-    })
-
+    const { data } = await axios.post<MessageResponse>('/emails/email', { email })
     return data
   }
 }
 
-const emailService = new EmailService('http://localhost:4000');
-export default emailService
+export default new EmailService()

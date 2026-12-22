@@ -1,29 +1,17 @@
 <template>
-  <div @click="() => router.push(`/toure/${id}`)"
-    :style="{ backgroundImage: `url('${imageLink}')`, gridColumn: `span ${spanning.split(' ')[0]} / span ${spanning.split(' ')[0]}` }"
-    :class="`rounded-[32px] min-h-[385px] min-w-auto h-full relative  ${spanning.split(' ')[1]}  bg-center bg-no-repeat bg-cover`">
-    <div v-ripple
-      class="backdrop-brightness-75 text-white absolute inset-0 rounded-[32px] flex flex-col justify-between p-8">
-      <v-chip variant="elevated" color="#F5A623" class="px-4" style="width: fit-content;">{{ rate }}</v-chip>
-      <div>
-        <h1 class="text-white text-2xl tracking-tight font-medium">{{ title }}</h1>
-        <h3 class="text-white text-base tracking-wide">{{ category }}</h3>
-      </div>
-    </div>
-  </div>
+  <NuxtLink :to="`/toure/${card.id}`" :class="card.spanning"
+    class="group relative block h-full overflow-hidden rounded-2xl bg-muted sm:rounded-3xl">
+    <img :src="card.imageLink" alt="" loading="lazy"
+      class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
+    <span class="absolute inset-0 bg-gradient-to-t from-[#0c1626]/85 via-[#0c1626]/25 to-transparent" />
+    <span class="absolute inset-x-0 bottom-0 block p-3.5 text-white sm:p-5">
+      <span class="block text-sm font-semibold leading-snug sm:text-lg">{{ card.title }}</span>
+      <span class="mt-1 block text-xs text-white/85 sm:text-sm">{{ card.category }}</span>
+    </span>
+  </NuxtLink>
 </template>
 
 <script setup lang="ts">
-import type { DestinationCard } from '@/types/client';
-
-const router = useRouter()
-
-const props = defineProps<{
-  card: DestinationCard
-}>()
-
-const { title, imageLink, category, rate, id, spanning } = toRefs(props).card.value
-
+import type { DestinationCard } from '~/types/client'
+defineProps<{ card: DestinationCard }>()
 </script>
-
-<style scoped></style>

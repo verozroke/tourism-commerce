@@ -1,16 +1,19 @@
 <template>
-  <div class="w-full bg-seagreen container flex flex-col items-center py-16 my-20 gap-7 rounded-2xl">
-    <h1 class='text-6xl font-medium text-center tracking-tight text-white'>Tour the World from Your Couch with
-      #ExperienceLive!</h1>
-    <h3 class="text-3xl tracking-tight text-center text-celeste">To kickstart your digital adventures with Entrada</h3>
-    <v-btn rounded="xl" color="#fff" class="w-fit mt-6" variant="flat" size="x-large"
-      style="text-transform: none; font-size: 24px; color: #28B0A6">Check
-      All</v-btn>
-  </div>
+  <section class="page py-12 sm:py-16">
+    <div class="grid overflow-hidden rounded-3xl bg-seagreen text-oxford md:grid-cols-2">
+      <div class="flex flex-col items-start justify-center p-6 sm:p-10 lg:p-14">
+        <h2 class="h2">No time to travel? Join online</h2>
+        <p class="mt-3 max-w-md leading-relaxed sm:text-lg">A retired launch engineer walks you around the pad in Baikonur live on video and
+          answers questions. Fifty minutes, one ticket per screen.</p>
+        <v-btn color="#1D293F" class="mt-6 text-white" @click="router.push({ path: '/toures', query: { tag: 'Online tours' } })">
+          See online tours</v-btn>
+      </div>
+      <img :src="picture" alt="Rocket launch at night" loading="lazy" class="h-56 w-full object-cover md:h-full md:min-h-[360px]">
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
-
+const router = useRouter()
+const picture = '/scenes/baikonur-night-1.svg'
 </script>
-
-<style scoped></style>

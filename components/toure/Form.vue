@@ -1,39 +1,64 @@
 <template>
-  <div class="bg-gray-100 px-6 py-4 rounded-lg min-w-[400px] max-h-[560px] flex flex-col">
-    <div class="text-red-400 line-through text-sm leading-5 font-medium">£2469</div>
-    <div class="flex items-center">
-      <div class="text-oxford text-4xl font-bold mr-2">£1759</div>
-      <div class="text-sm text-slate-600 font-medium leading-5 flex-1">per person</div>
-      <v-chip color="#28B0A6" size="large">20% OFF</v-chip>
+  <div v-if="store.tourInfo" class="panel p-5 sm:p-6">
+    <div class="flex items-baseline gap-2">
+      <span class="text-3xl font-semibold tracking-tight">{{ formatPrice(store.tourInfo.price) }}</span>
+      <span class="text-muted-foreground">per person</span>
     </div>
-    <div class="text-slate-400 text-sm leading-normal mt-2 mb-8">*Price based on selections bellow.</div>
-    <div class="flex flex-col gap-6">
-      <div class="flex flex-col gap-2">
-        <div class="text-base text-slate-600 leading-normal tracking-wide">Date</div>
-        <v-text-field hide-details="auto" label="" v-model="tourDetailStore.formDate" placeholder="Example: 2023-02-23"
-          variant="outlined" append-inner-icon="mdi-calendar-range"></v-text-field>
-      </div>
-      <div class="flex flex-col gap-2">
-        <div class="text-base text-slate-600 leading-normal tracking-wide">Travelers</div>
-        <v-text-field v-model="tourDetailStore.formTravelers" hide-details="auto" placeholder="2 Adult, 1 Child"
-          variant="outlined" append-inner-icon="mdi-ski-cross-country"></v-text-field>
-      </div>
-      <div class="flex flex-col gap-2">
-        <div class="text-base text-slate-600 leading-normal tracking-wide">Transports</div>
-        <v-text-field label="" v-model="tourDetailStore.formTransports" hide-details="auto" variant="outlined"
-          placeholder="Flight, hotel, car etc." append-inner-icon="mdi-car"></v-text-field>
+
+    <div v-if="store.isBooked" class="mt-5" role="status">
+      <h2 class="flex items-center gap-2 text-lg font-semibold"><v-icon class="text-seagreen">mdi-check-circle</v-icon>You are booked</h2>
+      <p class="mt-2 leading-relaxed text-muted-foreground">{{ formatDate(store.formDate) }}, {{ plural(store.people, 'person', 'people') }},
+        {{ formatPrice(store.total) }}. You can see or cancel it in “My tours”.</p>
+      <div class="mt-5 grid gap-3">
+        <v-btn color="primary" height="48" @click="router.push('/my-toures')">My tours</v-btn>
+        <v-btn variant="outlined" height="48" @click="store.resetForm()">Book one more date</v-btn>
       </div>
     </div>
-    <v-btn @click="async () => await tourDetailStore.registerToTour()" size="large" color="#FA126C" rounded="lg"
-      class="text-white mt-10" style="text-transform: none;">
-      Check Availability
-    </v-btn>
+
+    <form v-else class="mt-5 flex flex-col gap-5" novalidate @submit.prevent="store.registerToTour()">
+      <div>
+        <label class="label" for="form-date">Date</label>
+        <input id="form-date" v-model="store.formDate" type="date" class="field" :min="toInputDate(new Date())">
+        <p class="mt-1.5 text-sm text-muted-foreground">Next group: {{ formatDate(store.tourInfo.date) }}</p>
+      </div>
+      <div v-for="row in counters" :key="row.label" class="flex items-center justify-between">
+        <span><span class="block font-medium">{{ row.label }}</span></span>
+        <span class="flex items-center gap-1">
+          <v-btn icon="mdi-minus" variant="outlined" size="default" width="44" height="44" :disabled="row.value <= row.min"
+            :aria-label="`Fewer ${row.label.toLowerCase()}`" @click="row.set(row.value - 1)" />
+          <span class="w-9 text-center text-lg font-semibold tabular-nums" aria-live="polite">{{ row.value }}</span>
+          <v-btn icon="mdi-plus" variant="outlined" size="default" width="44" height="44" :disabled="store.people >= store.tourInfo.groupSize"
+            :aria-label="`More ${row.label.toLowerCase()}`" @click="row.set(row.value + 1)" />
+        </span>
+      </div>
+      <p v-if="store.people >= store.tourInfo.groupSize" class="-mt-2 text-sm text-muted-foreground">
+        This group is up to {{ store.tourInfo.groupSize }} people.</p>
+      <div>
+        <label class="label" for="form-transport">Transport</label>
+        <select id="form-transport" v-model="store.formTransports" class="field">
+          <option v-for="option in transportOptions" :key="option">{{ option }}</option>
+        </select>
+      </div>
+      <div class="flex items-baseline justify-between border-t pt-4">
+        <span>{{ formatPrice(store.tourInfo.price) }} × {{ store.people }}</span>
+        <span class="text-xl font-semibold">{{ formatPrice(store.total) }}</span>
+      </div>
+      <v-btn type="submit" color="primary" height="52" :loading="store.isBooking">Book this tour</v-btn>
+      <p class="-mt-2 text-center text-sm text-muted-foreground">You do not pay now</p>
+    </form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useTourDetailStore } from '~/stores/TourDetailStore';
-const tourDetailStore = useTourDetailStore()
-</script>
+import { transportOptions } from '~/constants/constants'
+import { useTourDetailStore } from '~/stores/TourDetailStore'
+import { formatDate, formatPrice, plural, toInputDate } from '~/utils/utils'
 
-<style scoped></style>
+const router = useRouter()
+const store = useTourDetailStore()
+
+const counters = computed(() => [
+  { label: 'Adults', value: store.formAdults, min: 1, set: (value: number) => { store.formAdults = value } },
+  { label: 'Children', value: store.formChildren, min: 0, set: (value: number) => { store.formChildren = value } },
+])
+</script>
